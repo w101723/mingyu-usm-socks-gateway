@@ -1,0 +1,41 @@
+services:
+  usm-socks-gateway:
+    build: .
+    container_name: usm-socks-gateway
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      USM_HOST: "10.246.250.218"
+      USM_PORT: "60022"
+      USM_USER: "sunrs"
+
+      TARGET_HOST: "172.29.25.2"
+      TARGET_PORT: "22"
+      TARGET_USER: "root"
+
+      REMOTE_SOCKS_HOST: "127.0.0.1"
+      REMOTE_SOCKS_PORT: "8999"
+
+      LISTEN_ADDR: "0.0.0.0"
+      LISTEN_PORT: "8000"
+
+      SSH_ALIVE_INTERVAL: "30"
+      SSH_ALIVE_COUNT_MAX: "3"
+      SSH_STRICT_HOST_KEY_CHECKING: "accept-new"
+
+      # If TARGET_KEY_SOURCE is empty, target authentication can use SSH_AUTH_SOCK.
+      TARGET_KEY_SOURCE: "${TARGET_KEY_SOURCE:-}"
+      SSH_AUTH_SOCK: "${SSH_AUTH_SOCK_CONTAINER:-/ssh-agent}"
+    volumes:
+      # Required: key used to log in to the USM gateway.
+      - "${USM_KEY_FILE}:/keys/usm_key:ro"
+
+      # Persist host keys learned with StrictHostKeyChecking=accept-new.
+      - ./data:/data
+
+      # macOS Docker Desktop SSH agent socket. Remove this if TARGET_KEY_SOURCE is used instead.
+      - /run/host-services/ssh-auth.sock:/ssh-agent
+
+      # Optional target key. Uncomment both this line and TARGET_KEY_SOURCE in .env if needed.
+      # - "${TARGET_KEY_FILE}:/keys/target_key:ro"
