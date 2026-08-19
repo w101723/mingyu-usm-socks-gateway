@@ -1,6 +1,6 @@
 services:
   usm-socks-gateway:
-    build: .
+    image: ghcr.io/w101723/mingyu-usm-socks-gateway:latest
     container_name: usm-socks-gateway
     restart: unless-stopped
     ports:

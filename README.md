@@ -42,13 +42,13 @@ ssh \
 
 ### 使用 GitHub Container Registry 镜像
 
-推送到 `main` 分支后，GitHub Actions 会自动构建并发布同时支持 `linux/amd64` 与 `linux/arm64` 的镜像：
+`docker-compose.yml` 默认使用 GitHub Actions 发布的多架构镜像：
 
 ```text
 ghcr.io/w101723/mingyu-usm-socks-gateway:latest
 ```
 
-可用标签包括 `latest`、`main` 和 `sha-<短提交 SHA>`。Docker 会根据当前主机架构自动拉取适配的镜像。
+该镜像支持 `linux/amd64` 和 `linux/arm64`；Docker 会根据当前主机架构自动拉取适配的镜像。推送到 `main` 分支后，GitHub Actions 会更新 `latest` 与 `main` 标签，并额外生成 `sha-<短提交 SHA>` 标签。
 
 如果 GitHub Package 仍为私有，请先使用具有 `read:packages` 权限的 GitHub token 登录：
 
@@ -56,21 +56,29 @@ ghcr.io/w101723/mingyu-usm-socks-gateway:latest
 echo "$GHCR_TOKEN" | docker login ghcr.io -u w101723 --password-stdin
 ```
 
-拉取镜像后，将 `docker-compose.yml` 中的：
+复制环境变量模板后，直接启动：
 
-```yaml
-build: .
+```bash
+cp .env.example .env
+docker compose pull
+docker compose up -d
 ```
 
-替换为：
+### 本地构建
+
+如需修改镜像内容后在本地构建，将 `docker-compose.yml` 中的：
 
 ```yaml
 image: ghcr.io/w101723/mingyu-usm-socks-gateway:latest
 ```
 
-然后按下面的环境变量配置启动。
+替换为：
 
-### 本地构建
+```yaml
+build: .
+```
+
+然后按下面的环境变量配置启动。
 
 复制环境变量模板：
 
